@@ -1,3 +1,11 @@
+function Gallery() {
+  this.images = [];
+  this.allImages = [];
+  this.itemsPerPage = 4;
+  this.currentPage = 1;
+}
+const gallery = new Gallery();
+function loadpage(page) {
 $.ajax({//get the data from the json file using ajax 
   url: 'data/page-1.json',
   method: 'GET',
@@ -7,7 +15,12 @@ $.ajax({//get the data from the json file using ajax
     uniqueKeywords.forEach(keyword => {
       $('.filter-dropdown').append(`<option value="${keyword}">${keyword}</option>`);
     });
-    $('#gallery').append(data.map(item => `
+    const start = (page - 1) * gallery.itemsPerPage;
+    const end = start + gallery.itemsPerPage;
+    const pageImages = data.slice(start, end);
+
+    $('#gallery').empty();
+    $('#gallery').append(pageImages.map(item => `
       <div class="photo-item" data-keyword="${item.keyword}">
         <h2>${item.title}</h2>
         <img src="${item.image_url}" alt="${item.title}">
@@ -18,13 +31,7 @@ $.ajax({//get the data from the json file using ajax
   error: function (error) {
     console.error('Error:', error);
   }
-});
-function Gallery() {
-  this.images = [];
-  this.allImages = [];
-  this.itemsPerPage = 5;
-  this.currentPage = 1;
-}
+});}
 //use ajax to get the keywords from the page-1.json file
 
 $(document).on('change', '.filter-dropdown', function () {
@@ -39,3 +46,9 @@ $(document).on('change', '.filter-dropdown', function () {
   }
 });
 /*pagination*/
+$('#pagination a').on('click', function (e) {
+  e.preventDefault();
+  const page = $(this).attr('id').replace('page', '');
+  loadpage(page);
+});
+loadpage(1);

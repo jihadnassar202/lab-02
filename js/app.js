@@ -1,54 +1,129 @@
-function Gallery() {
-  this.images = [];
-  this.allImages = [];
-  this.itemsPerPage = 4;
-  this.currentPage = 1;
+class Gallery {
+  constructor() {
+    this.images = [];
+    this.allImages = [];
+    this.itemsPerPage = 8;
+    this.currentPage = 1;
+    this.filteredImages = [];
+  }/*get the images for the current page*/
+  getpageimages() {
+    const start = (this.currentPage - 1) * this.itemsPerPage;// calculate the start index meaning the first image of the page
+    const end = start + this.itemsPerPage;//calculate the end index
+    return this.filteredImages.slice(start, end);//return the images for the current page
+  }
 }
 const gallery = new Gallery();
-function loadpage(page) {
-$.ajax({//get the data from the json file using ajax 
-  url: 'data/page-1.json',
-  method: 'GET',
-  success: function (data) {
-    console.log(data);
-    const uniqueKeywords = [...new Set(data.map(item => item.keyword))];
-    uniqueKeywords.forEach(keyword => {
-      $('.filter-dropdown').append(`<option value="${keyword}">${keyword}</option>`);
-    });
-    const start = (page - 1) * gallery.itemsPerPage;
-    const end = start + gallery.itemsPerPage;
-    const pageImages = data.slice(start, end);
 
-    $('#gallery').empty();
-    $('#gallery').append(pageImages.map(item => `
-      <div class="photo-item" data-keyword="${item.keyword}">
-        <h2>${item.title}</h2>
-        <img src="${item.image_url}" alt="${item.title}">
-        <p>${item.description}</p>
+function loadPage() {
+  $.ajax({
+    url: `data/page-1.json`,
+    method: 'GET',
+    success: function (data) {
+      gallery.allImages = data;
+      gallery.filteredImages = data;
+      renderKeywords();
+      renderGallery();
+    },
+    error: function (error) {
+      console.error('Error:', error);
+    }
+  });
+  $.ajax({
+    url: `data/page-2.json`,
+    method: 'GET',
+    success: function (data) {
+      gallery.allImages = [...gallery.allImages, ...data];
+      gallery.filteredImages = [...gallery.filteredImages, ...data];
+      renderGallery();
+    },
+  });
+
+}
+
+function renderKeywords() {
+  const uniqueKeywords = [...new Set(gallery.allImages.map(item => item.keyword))];//get the unique keywords from the allImages array by
+  const dropdown = $('.filter-dropdown');
+  dropdown.empty();
+  dropdown.append(`<option value="default">Filter by Keyword</option>`);
+
+  dropdown.append(uniqueKeywords.map(keyword => `<option value="${keyword}">${keyword}</option>`));
+}
+
+function renderGallery() { /*render the gallery images*/
+  const images = gallery.getpageimages();
+  const container = $('#gallery');
+  container.empty();
+  images.forEach(image => {
+    container.append(`
+      <div class="photo-item">
+        <h2>${image.title}</h2>
+        <img src="${image.image_url}" alt="${image.title}">
+        <p>${image.description}</p>
       </div>
-    `));
-  },
-  error: function (error) {
-    console.error('Error:', error);
-  }
-});}
-//use ajax to get the keywords from the page-1.json file
-
-$(document).on('change', '.filter-dropdown', function () {
+    `);
+  });
+}
+$('.filter-dropdown').on('change', function () {
   const selectedKeyword = $(this).val();
-  if (selectedKeyword === 'default') {
-    $('.photo-item').show();
+  gallery.currentPage = 1;
+  if (selectedKeyword === 'all') {
+    gallery.filteredImages = gallery.allImages;
   } else {
-    $('.photo-item').each(function () {
-     const itemKeyword = $(this).data('keyword');
-     $(this).toggle(itemKeyword === selectedKeyword);
-    });
+    gallery.filteredImages = gallery.allImages.filter(image => image.keyword === selectedKeyword);
   }
+  renderGallery();
 });
+
 /*pagination*/
 $('#pagination a').on('click', function (e) {
   e.preventDefault();
-  const page = $(this).attr('id').replace('page', '');
-  loadpage(page);
+  gallery.currentPage = Number($(this).attr('id').replace('page', ''));
+  renderGallery();
 });
-loadpage(1);
+
+loadPage();
+
+
+//sorting images by horns
+function sortImages() {
+  const selectedSort = $('.sort-dropdown');
+  selectedSort.empty();
+  selectedSort.append(`<option value=default>Sort by</option>`);
+  selectedSort.append(`<option value=horns-asc>Sort by Horns Ascending</option>`);
+  selectedSort.append(`<option value=horns-desc>Sort by Horns Descending</option>`);
+  selectedSort.append(`<option value=title-asc>Sort by Title A-Z</option>`);
+  selectedSort.append(`<option value=title-desc>Sort by Title Z-A</option>`);
+  selectedSort.on('change', function () {
+    const selectedSort = $(this).val();
+    const images = [...gallery.allImages];
+    switch (selectedSort) {
+      case 'horns-asc':
+        images.sort((a, b) => a.horns - b.horns);
+        break;
+      case 'horns-desc':
+        images.sort((a, b) => b.horns - a.horns);
+        break;
+      case 'title-asc':
+        images.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      case 'title-desc':
+        images.sort((a, b) => b.title.localeCompare(a.title));
+        break;
+    }
+    gallery.filteredImages = images;
+    renderGallery();
+  });
+}
+
+sortImages();
+
+/*search*/
+function searchImages() {
+  const searchInput = $('.search-bar textarea');
+  searchInput.on('input', function () {
+    const searchValue = $(this).val();
+    gallery.filteredImages = gallery.allImages.filter(image => image.title.includes(searchValue) || image.keyword.includes(searchValue));
+    renderGallery();
+  });
+}
+searchImages();

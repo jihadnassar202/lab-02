@@ -10,6 +10,8 @@
     height: 420px;
     box-shadow: 0 20px 10px 0 rgba(0, 0, 0, 0.1);
     border-radius: 1rem;
+    overflow: hidden;
+    justify-content: center;
 
     &:hover {
         border: 1px solid #000;
@@ -22,14 +24,17 @@
 .photo-item img {
     width: 300px;
     height: 300px;
-    object-fit: cover;
+    padding: 10px;
+}
+
+.menu-icon {
+    display: none;
 }
 
 .filter-dropdown {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    align-items: left;
     justify-content: center;
     border: 1px solid #ccc;
     padding: 1rem;
@@ -44,25 +49,34 @@
     flex-wrap: wrap;
     justify-content: center;
     width: 100%;
-    height: 100%;
     background-color: #f0f0f0;
     margin: 0;
 }
-#pagination {
-   text-align: center;
+
+#gallery {
+    min-height: 100vh;
 }
+
+#pagination {
+    text-align: center;
+}
+
 #pagination a {
+    display: inline-block;
     color: #000;
     text-decoration: none;
     padding: 1rem;
     border: 1px solid #ccc;
     border-radius: 5px;
-}
-#pagination a:hover {
- background-color: #ff0000;
- font-weight: bold;
 
 }
+
+#pagination a:hover {
+    background-color: #ff0000;
+    font-weight: bold;
+
+}
+
 #pagination a:hover:not(:active) {
     background-color: #ff8c8c;
     border-radius: 5px;
@@ -80,6 +94,7 @@
     width: 300px;
     height: 50px;
 }
+
 .search-bar {
     display: flex;
     flex-direction: row;
@@ -90,6 +105,7 @@
     width: 300px;
     height: 50px;
 }
+
 .search-bar textarea {
     width: 100%;
     height: 100%;
@@ -99,5 +115,148 @@
     height: 50px;
     resize: none;
     font-family: 'Arial', sans-serif;
-    font-size:24px;
+    font-size: 24px;
+}
+
+.side-menu {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .search-bar {
+        height: 100%;
+        width: 100%;
+    }
+
+    .sort-dropdown {
+        height: 50%;
+        width: 50%;
+    }
+
+    .filter-dropdown {
+        height: 50%;
+        width: 50%;
+    }
+
+    .photo-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.side-menu {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .side-menu {
+        display: block;
+    }
+
+    .menu-icon {
+        display: flex;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #000000;
+        text-decoration: none;
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background-color: #000000;
+        color: #fff;
+        z-index: 2;
+    }
+
+    .menu-content {
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 1;
+        width: 0;
+        height: 100%;
+        width: 0;
+        background-color: #000000;
+        overflow: hidden;
+        transition: 0.5s;
+        padding-top: 60px;
+        
+    }
+
+    .menu-content select {
+        display: block;
+        width: 80%;
+        margin: 20px auto;
+        font-size: 16px;
+        padding: 10px;
+    }
+
+
+    .side-menu.active .menu-content {
+        width: 50%;
+    }
+
+    .side-menu.active .menu-content .close-button {
+        position: absolute;
+        top: 0;
+        right: 25px;
+        font-size: 36px;
+        margin-left: 50px;
+    }
+
+
+    .menu-content a {
+        font-size: 18px;
+        color: #818181;
+        display: block;
+    }
+
+
+
+    .photo-item img {
+        width: 100%;
+    }
+
+    div#gallery {
+        font-size: 1rem;
+        color: #000000;
+        text-align: center;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+        background-color: #5c88c3;
+    }
+
+    div.photo-item {
+        background-color: rgb(255, 255, 255);
+    }
+
+    header .sort-dropdown,
+    .filter-dropdown {
+        display: none;
+    }
+
+    .search-bar {
+        width: 30%;
+        height: 30%;
+    }
+
+    .search-bar textarea {
+        width: 100%;
+        height: 100%;
+        resize: none;
+        font-family: 'Arial', sans-serif;
+        font-size: 12px;
+    }
+
+    .sort-dropdown {
+        width: 50%;
+        height: 50%;
+    }
+
+    .filter-dropdown {
+        width: 50%;
+        height: 50%;
+    }
 }

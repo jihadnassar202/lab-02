@@ -14,7 +14,7 @@
 
 <body>
   <header>
-    <h1>The Gallery of Horns</h1>
+    <h1>The Gallery</h1>
     <select class="filter-dropdown">
       <option value="default" type="x-tmpl-mustache">{{keyword}}</option>
     </select>
@@ -24,6 +24,21 @@
     <section class="search-bar">
       <textarea placeholder="Search for a keyword" value="default" type="x-tmpl-mustache"></textarea>
     </section>
+
+    <!--/header mobile -->
+    <div id="side-menu" class="side-menu">
+      <div id="menu-icon" class="menu-icon">&#9776;</div>
+      <div class="menu-content">
+        <a href="javascript:void(0)" id="close-button" class="close-button">&times;</a>
+        <select class="filter-dropdown-mobile">
+          <option value="default" type="x-tmpl-mustache">{{keyword}}</option>
+        </select>
+        <select class="sort-dropdown-mobile">
+          <option value="default" type="x-tmpl-mustache">{{sort}}</option>
+        </select>
+      </div>
+    </div>
+
   </header>
   <main>
     <div id="gallery"></div>
